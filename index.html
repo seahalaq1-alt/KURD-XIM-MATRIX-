@@ -550,4 +550,501 @@
     }
 
     .post-card {
-      background: rgba
+      background: rgba(24, 33, 58, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .post-card img.fit-cover {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .post-card img.fit-contain {
+      width: 100%;
+      height: 170px;
+      object-fit: contain;
+      background: #060911;
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .post-card img.fit-motion {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 12px;
+      animation: kenBurns 8s ease-in-out infinite alternate;
+    }
+
+    .post-date { font-size: 0.76rem; font-weight: 800; color: var(--cyan); }
+    .post-foot { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+    .contact-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .contact-item {
+      background: rgba(24, 33, 58, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .contact-k { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .contact-v { font-size: 1rem; font-weight: 800; word-break: break-word; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-1);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-box h3 { font-size: 1.18rem; font-weight: 900; margin-bottom: 16px; }
+
+    .field { margin-bottom: 13px; }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 0.9rem;
+    }
+
+    .field textarea { min-height: 84px; resize: vertical; }
+
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      background: var(--bg-2);
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      padding: 11px 18px;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="brand-logo">ZM</div>
+      <div>
+        <span>ZenMatrix KRD</span>
+        <span class="brand-sub">کۆنتڕۆڵەر و سکریپتی یاری</span>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <span id="adminStatus" class="admin-badge hidden">دۆخی بەڕێوەبەر چالاکە</span>
+
+      <button id="btnAddItem" class="btn-cyan hidden" onclick="openItemModal()">+ زیادکردنی بابەت / سکریپت</button>
+      <button id="btnAddPost" class="btn-violet hidden" onclick="openPostModal()">+ پۆستی ڕۆژانە</button>
+      <button id="btnEditContact" class="btn-emerald hidden" onclick="openContactModal()">⚙️ زانیاری پەیوەندی</button>
+      <button id="btnEditCounter" class="hidden" onclick="openCounterModal()">🔄 ڕێکخستنی ژمێرەر</button>
+      <button id="btnBackup" class="hidden" onclick="exportDataJson()">📤 باکەپی داتا</button>
+
+      <button id="btnDownloadHtml" class="hidden" onclick="downloadThisHtml()">💾 داگرتنی فایل</button>
+      <button id="btnLoginOpen" class="hidden" onclick="openLoginModal()">🔐 چوونەژوورەوەی بەڕێوەبەر</button>
+      <button id="btnLogout" class="btn-rose hidden" onclick="logoutAdmin()">دەرچوون</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div id="visitorBar" class="visitor-bar hidden">
+    <div class="visitor-title">
+      <span class="pulse-dot"></span>
+      <span>ئاماری زیندوو (تەنها بۆ خۆت)</span>
+    </div>
+    <div class="visitor-metrics">
+      <div class="metric-pill">
+        <span>سەردانی ئەمڕۆ:</span>
+        <span id="todayVisitors" class="metric-num">0</span>
+      </div>
+      <div class="metric-pill">
+        <span>کۆی گشتی:</span>
+        <span id="totalVisitors" class="metric-num">0</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div>
+      <div class="hero-tag">⚡ ڕێکخستنی پڕۆفیشناڵی کۆنتڕۆڵەر و سکریپت</div>
+      <h1>فرۆشتنی <span class="grad-text">Cronus Zen</span>، <span class="grad-text">XIM MATRIX</span> و سکریپتەکان</h1>
+      <p>
+        سەردانیکەران دەتوانن بابەتەکان و پۆستەکان ببینن و پەیوەندی بکەن. هەموو پۆست و نوێکارییەکان بە شێوەی ئۆنلاین پاشەکەوت دەبن بۆ هەمووان.
+      </p>
+      <div class="hero-cta">
+        <a id="heroWhatsapp" href="#" target="_blank" class="btn btn-cyan">💬 داواکردن لە واتسئەپ</a>
+        <a id="heroPhone" href="#" class="btn">📞 پەیوەندی تەلەفۆنی</a>
+      </div>
+    </div>
+
+    <div class="stage-grid">
+      <div class="stage-card">
+        <div class="stage-chip">ADAPTER</div>
+        <div class="stage-name">XIM MATRIX</div>
+        <div class="stage-desc">Smart Actions & PS5</div>
+        <div class="scan-bar"></div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-chip">DEVICE</div>
+        <div class="stage-name">Cronus Zen</div>
+        <div class="stage-desc">GPC2 & OLED Menu</div>
+        <div class="scan-bar"></div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-chip">SCRIPTS</div>
+        <div class="stage-name">Pro Scripts</div>
+        <div class="stage-desc">BF1 • Warzone • Macros</div>
+        <div class="scan-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <div class="tabs">
+      <button class="tab-btn active" data-cat="all" onclick="setCategory('all', this)">هەموو</button>
+      <button class="tab-btn" data-cat="XIM MATRIX" onclick="setCategory('XIM MATRIX', this)">XIM MATRIX</button>
+      <button class="tab-btn" data-cat="Cronus Zen" onclick="setCategory('Cronus Zen', this)">Cronus Zen</button>
+      <button class="tab-btn" data-cat="سکریپت" onclick="setCategory('سکریپت', this)">سکریپت</button>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="text" placeholder="گەڕان بۆ XIM MATRIX، Cronus Zen، سکریپت..." oninput="renderItems()">
+    </div>
+  </div>
+
+  <section id="itemsGrid" class="products-grid"></section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>📰 پۆست و نوێکارییە ڕۆژانەکان</h2>
+    </div>
+    <div id="postsList" class="posts-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>📍 زانیاری پەیوەندی و شوێن</h2>
+    </div>
+    <div class="contact-cards">
+      <div class="contact-item">
+        <div class="contact-k">ژمارەی مۆبایل / واتسئەپ</div>
+        <div id="viewPhone" class="contact-v">+964 750 000 0000</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-k">شوێن / ناونیشان</div>
+        <div id="viewLocation" class="contact-v">هەولێر - عێراق</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-k">ئیمەیڵ</div>
+        <div id="viewEmail" class="contact-v">contact@zenmatrix.krd</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="loginModal" class="modal-bg">
+  <div class="modal-box">
+    <h3>🔐 چوونەژوورەوەی بەڕێوەبەر</h3>
+    <form onsubmit="handleLogin(event)">
+      <div class="field">
+        <label>ئیمەیڵ</label>
+        <input id="loginEmail" type="email" required placeholder="admin@zenmatrix.krd">
+      </div>
+      <div class="field">
+        <label>پاسۆرد</label>
+        <input id="loginPassword" type="password" required placeholder="••••••••">
+      </div>
+      <div class="modal-foot">
+        <button type="button" onclick="closeModal('loginModal')">داخستن</button>
+        <button type="submit" class="btn-cyan">چوونەژوورەوە</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="itemModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 id="itemModalTitle">زیادکردنی بابەت / سکریپت</h3>
+    <form onsubmit="handleSaveItem(event)">
+      <input type="hidden" id="editItemId">
+      <div class="field">
+        <label>ناوی بابەت یان سکریپت</label>
+        <input id="itemTitle" type="text" required placeholder="بۆ نموونە: XIM MATRIX Adapter">
+      </div>
+      <div class="field">
+        <label>بەش</label>
+        <select id="itemCategory">
+          <option value="XIM MATRIX">XIM MATRIX</option>
+          <option value="Cronus Zen">Cronus Zen</option>
+          <option value="سکریپت">سکریپت</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>نرخ</label>
+        <input id="itemPrice" type="text" required placeholder="بۆ نموونە: $135 یان 25,000 IQD">
+      </div>
+      <div class="field">
+        <label>وردەکاری</label>
+        <textarea id="itemDesc" required placeholder="تایبەتمەندییەکان بنووسە..."></textarea>
+      </div>
+      <div class="field">
+        <label>شێوازی دانانی وێنە</label>
+        <select id="itemImageFit" onchange="updatePreviewFit('itemImagePreviewWrap', this.value)">
+          <option value="cover">پڕکردنەوەی تەواوی چوارچێوە (Cover)</option>
+          <option value="contain">نیشاندانی تەواوی وێنە بێ بڕین (Contain)</option>
+          <option value="motion">جوڵەی هێواش (Motion Zoom)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>وێنە (لە مۆبایل یان کۆمپیوتەر)</label>
+        <input id="itemImageFile" type="file" accept="image/*" onchange="previewItemImage(event)">
+        <div id="itemImagePreviewWrap" style="margin-top:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" onclick="closeModal('itemModal')">پاشگەزبوونەوە</button>
+        <button type="submit" class="btn-cyan">پاشەکەوتکردن</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="postModal" class="modal-bg">
+  <div class="modal-box">
+    <h3>📰 بڵاوکردنەوەی پۆستی ڕۆژانە</h3>
+    <form onsubmit="handleSavePost(event)">
+      <div class="field">
+        <label>سەردێڕی پۆست</label>
+        <input id="postTitle" type="text" required placeholder="نوێترین هەواڵ یان کاڵای ئەمڕۆ...">
+      </div>
+      <div class="field">
+        <label>ناوەڕۆکی پۆست</label>
+        <textarea id="postBody" required placeholder="وردەکاری پۆست بنووسە..."></textarea>
+      </div>
+      <div class="field">
+        <label>شێوازی دانانی وێنە</label>
+        <select id="postImageFit" onchange="updatePreviewFit('postImagePreviewWrap', this.value)">
+          <option value="cover">پڕکردنەوەی تەواوی چوارچێوە (Cover)</option>
+          <option value="contain">نیشاندانی تەواوی وێنە بێ بڕین (Contain)</option>
+          <option value="motion">جوڵەی هێواش (Motion Zoom)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>زیادکردنی وێنە (ئیختیاری)</label>
+        <input id="postImageFile" type="file" accept="image/*" onchange="previewPostImage(event)">
+        <div id="postImagePreviewWrap" style="margin-top:8px;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" onclick="closeModal('postModal')">پاشگەزبوونەوە</button>
+        <button type="submit" class="btn-violet">بڵاوکردنەوە</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="contactModal" class="modal-bg">
+  <div class="modal-box">
+    <h3>⚙️ دەستکاری زانیاری پەیوەندی و شوێن</h3>
+    <form onsubmit="handleSaveContact(event)">
+      <div class="field">
+        <label>ژمارەی مۆبایل / واتسئەپ</label>
+        <input id="inputPhone" type="text" required>
+      </div>
+      <div class="field">
+        <label>شوێن / ناونیشان</label>
+        <input id="inputLocation" type="text" required>
+      </div>
+      <div class="field">
+        <label>ئیمەیڵ</label>
+        <input id="inputEmail" type="email" required>
+      </div>
+      <div class="modal-foot">
+        <button type="button" onclick="closeModal('contactModal')">داخستن</button>
+        <button type="submit" class="btn-emerald">پاشەکەوتکردن</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="counterModal" class="modal-bg">
+  <div class="modal-box">
+    <h3>🔄 ڕێکخستنی ژمێرەری سەردانیکەران</h3>
+    <form onsubmit="handleSaveCounter(event)">
+      <div class="field">
+        <label>سەردانی ئەمڕۆ</label>
+        <input id="inputTodayCount" type="number" min="0" required>
+      </div>
+      <div class="field">
+        <label>کۆی گشتی سەردانیکەران</label>
+        <input id="inputTotalCount" type="number" min="0" required>
+      </div>
+      <div class="modal-foot">
+        <button type="button" onclick="closeModal('counterModal')">داخستن</button>
+        <button type="submit" class="btn-cyan">پاشەکەوتکردن</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const SUPABASE_URL = 'https://scfuevrkarfihvhujhkx.supabase.co';
+  const SUPABASE_KEY = 'Sb_publishable_7nGh1tVvmiHTTO5tbM5FRQ_3-FwX3DD';
+
+  const STORAGE_KEY = 'zenmatrix_krd_store_v6';
+  const ADMIN_EMAIL = 'admin@zenmatrix.krd';
+  const ADMIN_PASS = '123456';
+  const OWNER_KEY_PARAM = 'owner';
+  const OWNER_KEY_VALUE = 'zm_private_2026';
+
+  function hasOwnerAccess() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get(OWNER_KEY_PARAM) === OWNER_KEY_VALUE) {
+      sessionStorage.setItem('zm_owner_verified', '1');
+      return true;
+    }
+    return sessionStorage.getItem('zm_owner_verified') === '1' || window.location.protocol === 'file:';
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+
+  const defaultState = {
+    isAdmin: false,
+    category: 'all',
+    visitors: {
+      dayKey: getTodayKey(),
+      today: 0,
+      total: 0
+    },
+    contact: {
+      phone: '+964 750 000 0000',
+      location: 'هەولێر - عێراق',
+      email: 'contact@zenmatrix.krd'
+    },
+    items: [
+      {
+        id: 'xim-1',
+        title: 'XIM MATRIX Adapter',
+        category: 'XIM MATRIX',
+        price: '$135',
+        desc: 'کۆنفیگی Smart Actions، پشتگیری دەسکی پلەی ستەیشن و گونجاو بۆ یارییەکانی شوتەر.',
+        image: '',
+        imageFit: 'cover'
+      },
+      {
+        id: 'zen-1',
+        title: 'Cronus Zen Device',
+        category: 'Cronus Zen',
+        price: '$110',
+        desc: 'شاشەی OLED، پشتگیری سکریپتی GPC2 و مینیوی ڕێکخستنی خێرا لەسەر ئامێرەکە.',
+        image: '',
+        imageFit: 'cover'
+      },
+      {
+        id: 'scr-1',
+        title: 'پاکێجی سکریپتی تایبەت (GPC2 & Macros)',
+        category: 'سکریپت',
+        price: '$25',
+        desc: 'سکریپتی ڕێکخراو بۆ کۆنتڕۆڵی ڕیکۆیل، خێرایی تەقە و توگڵی ئاسان بەپێی یارییەکە.',
+        image: '',
+        imageFit: 'cover'
+      }
+    ],
+    posts: []
+  };
+
+  let state = loadState();
+  let tempItemImage = '';
+  let tempPostImage = '';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(defaultState),
+        ...parsed,
+        visitors: { ...defaultState.visitors, ...(parsed.visitors || {}) },
+        contact: { ...defaultState.contact, ...(parsed.contact || {}) },
+        items: Array.isArray(parsed.items) ? parsed.items : structuredClone(defaultState.items),
+        posts: Array.isArray(parsed.posts) ? parsed.posts : []
+      };
+    } catch {
+      return structuredClone(defaultState);
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
